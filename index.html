@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>WorldBrowser</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #1e1e1e;
+  overflow: hidden;
+}
+
+#progress {
+  height: 3px;
+  background: #00ffcc;
+  width: 0%;
+  transition: width 0.2s;
+}
+
+#toolbar {
+  display: flex;
+  padding: 8px;
+  background: #2c2c2c;
+  align-items: center;
+}
+
+button {
+  margin-right: 5px;
+  padding: 5px 10px;
+  background: #444;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #666;
+}
+
+#url {
+  flex: 1;
+  padding: 6px;
+  background: #111;
+  color: white;
+  border: 1px solid #444;
+}
+
+#loadingSpinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #333;
+  border-top: 3px solid #00ffcc;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  display: none;
+  margin-left: 10px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+webview {
+  width: 100%;
+  height: calc(100vh - 50px);
+}
+</style>
+</head>
+
+<body>
+
+<div id="progress"></div>
+
+<div id="toolbar">
+  <button onclick="goBack()">◀</button>
+  <button onclick="goForward()">▶</button>
+  <button onclick="reload()">⟳</button>
+  <input id="url" type="text" placeholder="Enter URL..." />
+  <button onclick="loadURL()">Go</button>
+  <div id="loadingSpinner"></div>
+</div>
+
+<webview id="browser"
+  src="https://www.google.com"
+  allowpopups
+></webview>
+
+<script>
+const webview = document.getElementById("browser");
+const urlInput = document.getElementById("url");
+const spinner = document.getElementById("loadingSpinner");
+const progress = document.getElementById("progress");
+
+function loadURL() {
+  let url = urlInput.value;
+
+  if (!url.startsWith("http")) {
+    url = "https://" + url;
+  }
+
+  webview.src = url;
+}
+
+function goBack() {
+  if (webview.canGoBack()) webview.goBack();
+}
+
+function goForward() {
+  if (webview.canGoForward()) webview.goForward();
+}
+
+function reload() {
+  webview.reload();
+}
+
+webview.addEventListener("did-start-loading", () => {
+  spinner.style.display = "block";
+  progress.style.width = "30%";
+});
+
+webview.addEventListener("did-stop-loading", () => {
+  spinner.style.display = "none";
+  progress.style.width = "100%";
+
+  setTimeout(() => {
+    progress.style.width = "0%";
+  }, 300);
+});
+
+webview.addEventListener("did-navigate", (e) => {
+  urlInput.value = e.url;
+  document.title = "WorldBrowser - " + e.url;
+});
+</script>
+
+</body>
+</html>
